@@ -22,6 +22,7 @@ import makeWASocket, {
   DisconnectReason,
   downloadMediaMessage,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   Browsers,
   getContentType,
 } from 'baileys';
@@ -163,7 +164,7 @@ async function startSession(userId) {
 
   const authDir = path.join(AUTH_ROOT, userId);
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
-  const { version } = await fetchLatestBaileysVersion();
+  const { version } = await (async () => { try { const w = await fetchLatestWaWebVersion({}); if (w?.isLatest) return w; } catch {} return fetchLatestBaileysVersion(); })() /* live WhatsApp Web version first – old versions get 405 */;
 
   const sess = sessions[userId] || (sessions[userId] = { sock: null, qr: null, status: 'מתחבר...', reconnecting: false });
 
